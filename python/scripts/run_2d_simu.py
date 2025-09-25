@@ -122,7 +122,7 @@ if diagonalize_hubbard:
     data_array[9, :] = entropy_densities_hub
     data_array[10, :] = energy_densities_hub
     
-data_path = '../../data/hubbard/2d/' 
+data_path = '../../data/' 
 data_filename = data_path + 'U%.1f_%isites_mu%.2f.npy'%(U, Nsites, mu)
 
 # Saving data
@@ -152,7 +152,7 @@ lower_bound_3 = [4*val for val in interp_plaquette]
 nan_filtered_lower_bound_3 = np.nan_to_num(lower_bound_3, nan=np.nanmin(lower_bound_3))
     
     
-plot_path = '../../plots/hubbard/2d/'
+plot_path = '../../plots/'
 prop_cycle = plt.rcParams['axes.prop_cycle']  # default plt colormap
 
 colors = prop_cycle.by_key()['color']
@@ -180,5 +180,5 @@ plt.legend()
 
 plt.title('Gibbs states entropy density/energy density plot, \n square geometry with side size $L=%i, U/t=%.2f, \mu=%.2f$'%(L, U, mu))
 
-file_name = plot_path + '2d_gibbs_states_E_S_diagram_%isites_U_%.2f_t_1_mu_%.2f_interpolation_TRIAL.pdf'%(Nsites, U, mu)
+file_name = plot_path + '2d_gibbs_states_E_S_diagram_%isites_U_%.2f_t_1_mu_%.2f_interpolation.pdf'%(Nsites, U, mu)
 plt.savefig(file_name, bbox_inches='tight')
