@@ -16,6 +16,8 @@ L = int(sys.argv[1]) # number of sites in each direction
 U = float(sys.argv[2]) # Coulomb interaction (hopping t is taken as the energy unit)
 half_filling = int(sys.argv[3]) # 0 or 1 -- we do either half-filling or mu=0
 
+plot_individual_results = False
+
 Nsites = L**2
 
 diagonalize_hubbard = L<=2 
@@ -36,6 +38,7 @@ if compute_LB2:
     one_dim_ev = eigenspectrum(one_dim_hamilt)
 
 # Consider 2d plaquettes
+# WARNING: spurious 1/2 coefficient in the parameters, compensated by *2 coefficient in calculation of the lower-bound
 plaquette_hamilt = fermi_hubbard(2, 2, tunneling=t/2, chemical_potential=mu/4, coulomb=U/4, periodic=False) 
 plaquette_ev = eigenspectrum(plaquette_hamilt)
 n_plaquettes = L**2 
@@ -122,7 +125,7 @@ if diagonalize_hubbard:
     data_array[9, :] = entropy_densities_hub
     data_array[10, :] = energy_densities_hub
     
-data_path = '../../data/' 
+data_path = '../data/' 
 data_filename = data_path + 'U%.1f_%isites_mu%.2f.npy'%(U, Nsites, mu)
 
 # Saving data
@@ -148,37 +151,38 @@ if compute_LB2:
     lower_bound_2 = [2*val for val in interp_1d] 
     nan_filtered_lower_bound_2 = np.nan_to_num(lower_bound_2, nan=np.nanmin(lower_bound_2))
 
+# WARNING: the coeff should be 2, but turned to 4 to compensate for extra 1/2 coeff in parameters of FH in the simulation
 lower_bound_3 = [4*val for val in interp_plaquette] 
 nan_filtered_lower_bound_3 = np.nan_to_num(lower_bound_3, nan=np.nanmin(lower_bound_3))
     
-    
-plot_path = '../../plots/'
-prop_cycle = plt.rcParams['axes.prop_cycle']  # default plt colormap
+if plot_individual_results:
+    plot_path = '../plots/'
+    prop_cycle = plt.rcParams['axes.prop_cycle']  # default plt colormap
 
-colors = prop_cycle.by_key()['color']
+    colors = prop_cycle.by_key()['color']
 
-plt.scatter(entropy_densities_atom, energy_densities_atom, marker='o', label='atomic part', color=colors[0])
-plt.plot(entropy_grid, interp_atom, color=colors[0], ls='dashed')
+    plt.scatter(entropy_densities_atom, energy_densities_atom, marker='o', label='atomic part', color=colors[0])
+    plt.plot(entropy_grid, interp_atom, color=colors[0], ls='dashed')
 
-plt.scatter(entropy_densities_TB, energy_densities_TB, marker='o', label='TB part', color=colors[1])
-plt.plot(entropy_grid, interp_TB, color=colors[1], ls='dashed')
+    plt.scatter(entropy_densities_TB, energy_densities_TB, marker='o', label='TB part', color=colors[1])
+    plt.plot(entropy_grid, interp_TB, color=colors[1], ls='dashed')
 
-if diagonalize_hubbard:
-    plt.scatter(entropy_densities_hub, energy_densities_hub, marker='o', label='Hubbard', color=colors[2])
-    plt.plot(entropy_grid, interp_hub, color=colors[2], ls='dashed')
+    if diagonalize_hubbard:
+        plt.scatter(entropy_densities_hub, energy_densities_hub, marker='o', label='Hubbard', color=colors[2])
+        plt.plot(entropy_grid, interp_hub, color=colors[2], ls='dashed')
 
-plt.xlabel(r"$S(\rho)/N$")
-plt.ylabel(r"$\mathrm{Tr}(\rho H)/N$")
+    plt.xlabel(r"$S(\rho)/N$")
+    plt.ylabel(r"$\mathrm{Tr}(\rho H)/N$")
 
-plt.plot(entropy_grid, nan_filtered_lower_bound_1, color='black', label='Phenom.')
-if compute_LB2:
-    plt.plot(entropy_grid, nan_filtered_lower_bound_2, color='brown', label='One-dim.')
-plt.plot(entropy_grid, nan_filtered_lower_bound_3, color='slategrey', label='Plaq.')
+    plt.plot(entropy_grid, nan_filtered_lower_bound_1, color='black', label='Phenom.')
+    if compute_LB2:
+        plt.plot(entropy_grid, nan_filtered_lower_bound_2, color='brown', label='One-dim.')
+    plt.plot(entropy_grid, nan_filtered_lower_bound_3, color='slategrey', label='Plaq.')
 
-plt.grid()
-plt.legend()
+    plt.grid()
+    plt.legend()
 
-plt.title('Gibbs states entropy density/energy density plot, \n square geometry with side size $L=%i, U/t=%.2f, \mu=%.2f$'%(L, U, mu))
+    plt.title('Gibbs states entropy density/energy density plot, \n square geometry with side size $L=%i, U/t=%.2f, \mu=%.2f$'%(L, U, mu))
 
-file_name = plot_path + '2d_gibbs_states_E_S_diagram_%isites_U_%.2f_t_1_mu_%.2f_interpolation.pdf'%(Nsites, U, mu)
-plt.savefig(file_name, bbox_inches='tight')
+    #file_name = plot_path + '2d_gibbs_states_E_S_diagram_%isites_U_%.2f_t_1_mu_%.2f_interpolation.pdf'%(Nsites, U, mu)
+    #plt.savefig(file_name, bbox_inches='tight')
